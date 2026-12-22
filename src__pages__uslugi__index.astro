@@ -1,0 +1,45 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { services } from '../../data/services';
+---
+<Layout
+  title="Услуги геологии участка в Екатеринбурге — бурение, отчёт, B2B | ГеоОпора"
+  description="Все услуги: геология участка, частный дом, проверка перед покупкой, грунт под фундамент, вода, проблемные грунты, цены и B2B-исследования."
+  schema={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Услуги геологии участка',
+    description: 'Геологические исследования для частных застройщиков и проектировщиков.',
+  }}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Услуги' }]} />
+      <div class="eyebrow">Услуги</div>
+      <h1>Геология под задачу, а не «пакет на всякий случай»</h1>
+      <p class="page-hero__lead">Выберите ситуацию: участок, дом, фундамент, вода или B2B. Мы предложим минимально достаточный состав работ и объясним, что он даёт.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="sr-only">Все услуги</h2>
+      <div class="service-grid">
+        {services.map((service) => (
+          <a class="service-card" href={`/${service.slug}/`}>
+            <span class="service-card__index">{service.priceFrom}</span>
+            <h3>{service.navTitle}</h3>
+            <p>{service.lead}</p>
+            <div class="service-card__meta"><span>{service.duration}</span><span>{service.depth}</span></div>
+            <span class="text-link">Состав работ</span>
+          </a>
+        ))}
+      </div>
+      <div class="section-cta">
+        <a class="btn btn--primary" href="/cena-i-sroki/#calc">Рассчитать стоимость</a>
+        <a class="btn btn--outline" href="/kontakty/">Задать вопрос</a>
+      </div>
+    </div>
+  </section>
+</Layout>

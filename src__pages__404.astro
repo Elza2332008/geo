@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout
+  title="Страница не найдена — ГеоОпора"
+  description="Такой страницы нет. Перейдите на главную или в блог о геологии участка."
+  bodyClass="notfound-page"
+  noindex
+>
+  <section class="center-page">
+    <div class="center-card">
+      <div class="eyebrow" style="justify-content:center">404</div>
+      <h1>Такой страницы нет</h1>
+      <p>Возможно, ссылка устарела или в адресе опечатка. Начните с главной или посмотрите материалы о грунте и фундаменте.</p>
+      <div class="center-actions">
+        <a class="btn btn--primary" href="/">На главную</a>
+        <a class="btn btn--outline" href="/blog/">В блог</a>
+      </div>
+    </div>
+  </section>
+</Layout>

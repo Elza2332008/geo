@@ -1,0 +1,292 @@
+---
+import { leadEndpoint, site } from '../data/site';
+
+interface Props {
+  variant?: 'full' | 'compact' | 'b2b';
+  title?: string;
+  note?: string;
+  source?: string;
+  button?: string;
+}
+
+const {
+  variant = 'full',
+  title = 'Получить консультацию',
+  note = 'Ответим в рабочее время, зададим 2–3 вопроса и предложим состав работ.',
+  source = 'form',
+  button = 'Получить консультацию',
+} = Astro.props;
+const isB2B = variant === 'b2b';
+const isCompact = variant === 'compact';
+---
+<form
+  class="js-lead-form"
+  data-lead-form
+  data-endpoint={leadEndpoint}
+  data-source={source}
+  data-variant={variant}
+  data-multipart={isB2B ? 'true' : 'false'}
+  method="post"
+  action="/thanks/"
+  novalidate
+>
+  <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+  <input type="hidden" name="calc_summary" data-calc-field="summary">
+  <input type="hidden" name="calc_area" data-calc-field="area">
+  <input type="hidden" name="calc_material" data-calc-field="material">
+  <input type="hidden" name="calc_floors" data-calc-field="floors">
+  <input type="hidden" name="calc_basement" data-calc-field="basement">
+  <input type="hidden" name="calc_depth" data-calc-field="depth">
+  <input type="hidden" name="calc_points" data-calc-field="points">
+  <input type="hidden" name="calc_price" data-calc-field="price">
+  {isCompact && <h3 class="form-compact-title">{title}</h3>}
+  {!isCompact && (
+    <div class="form-card__head">
+      <h3>{title}</h3>
+      <p>{note}</p>
+    </div>
+  )}
+
+  {isB2B ? (
+    <>
+      <div class="form-grid-2">
+        <label class="field"><span>Организация <em>*</em></span><input type="text" name="organization" placeholder="Название организации" required /></label>
+        <label class="field"><span>ИНН <em>*</em></span><input type="text" name="inn" placeholder="10 или 12 цифр" inputmode="numeric" required /></label>
+      </div>
+      <div class="form-grid-2">
+        <label class="field"><span>Контактное лицо <em>*</em></span><input type="text" name="name" placeholder="Имя" required /></label>
+        <label class="field"><span>Телефон <em>*</em></span><input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required autocomplete="tel" /></label>
+      </div>
+      <div class="form-grid-2">
+        <label class="field"><span>Email <em>*</em></span><input type="email" name="email" placeholder="name@company.ru" required autocomplete="email" /></label>
+        <label class="field"><span>Адрес объекта <em>*</em></span><input type="text" name="address" placeholder="Город, улица, участок" required /></label>
+      </div>
+      <label class="field"><span>Задача</span><textarea name="comment" rows="3" placeholder="Что нужно: раздел КР, программа работ, экспертиза..."></textarea></label>
+      <label class="field"><span>ТЗ или проект</span><input type="file" name="file" accept=".pdf,.doc,.docx,.zip,.dwg" /><small>PDF, DOCX, ZIP, DWG. Если файл не отправляется — опишите задачу в комментарии.</small></label>
+    </>
+  ) : (
+    <>
+      <div class="form-grid-2">
+        <label class="field">
+          <span>Имя <em>*</em></span>
+          <input type="text" name="name" placeholder="Как к вам обращаться" required autocomplete="name" aria-describedby="lead-name-error" />
+          <small class="field-error" id="lead-name-error" data-error-for="name" role="alert" hidden>Укажите имя — минимум 2 символа.</small>
+        </label>
+        <label class="field">
+          <span>Телефон <em>*</em></span>
+          <input type="tel" name="phone" placeholder="+7 (___) ___-__-__" required autocomplete="tel" aria-describedby="lead-phone-error" />
+          <small class="field-error" id="lead-phone-error" data-error-for="phone" role="alert" hidden>Укажите телефон: 10–15 цифр.</small>
+        </label>
+      </div>
+      <label class="field">
+        <span>Населённый пункт <em>*</em></span>
+        <input type="text" name="locality" placeholder="Екатеринбург, СНТ «Лесное»" required autocomplete="address-level2" aria-describedby="lead-locality-error" />
+        <small class="field-error" id="lead-locality-error" data-error-for="locality" role="alert" hidden>Укажите город, посёлок или СНТ.</small>
+      </label>
+      <label class="field"><span>Комментарий</span><textarea name="comment" rows={isCompact ? 2 : 3} placeholder="Коротко: что уже есть, что беспокоит, когда планируете"></textarea></label>
+      {!isCompact && (
+        <details class="form-more">
+          <summary>Добавить детали (необязательно)</summary>
+          <div class="form-more__body">
+            <div class="form-grid-2">
+              <label class="field"><span>Email</span><input type="email" name="email" placeholder="Для отчёта и связи" autocomplete="email" /></label>
+              <label class="field"><span>Площадь участка</span><input type="text" name="area" placeholder="Например, 12 соток" /></label>
+            </div>
+            <div class="form-grid-2">
+              <label class="field"><span>Адрес участка</span><input type="text" name="address" placeholder="Город, улица, СНТ" /></label>
+              <label class="field"><span>Что планируете</span>
+                <select name="house">
+                  <option value="">Выберите</option>
+                  <option>Частный дом</option>
+                  <option>Дом с подвалом</option>
+                  <option>Баня / гараж</option>
+                  <option>Проверка перед покупкой</option>
+                  <option>Проектирование / B2B</option>
+                  <option>Другое</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </details>
+      )}
+    </>
+  )}
+
+  <label class="checkbox">
+    <input type="checkbox" name="consent" value="1" required aria-describedby="lead-consent-error" />
+    <span>Согласен на обработку персональных данных и с <a href="/privacy/">политикой</a>. Понимаю, что это предварительная оценка, а не проект.</span>
+  </label>
+  <small class="field-error" id="lead-consent-error" data-error-for="consent" role="alert" hidden>Нужно согласие на обработку данных.</small>
+  <button class="btn btn--clay btn--block" type="submit">{button}</button>
+  <p class="form-note"><em>*</em> — обязательные поля. Демо-режим: при отсутствии CRM заявка сохраняется локально и открывается страница благодарности. Контакты: {site.phone}.</p>
+  <div class="form-message" data-form-message role="status" aria-live="polite"></div>
+</form>
+
+<script>
+  (() => {
+    function getUtm() {
+      const params = new URLSearchParams(window.location.search);
+      return {
+        utm_source: params.get('utm_source') || '',
+        utm_medium: params.get('utm_medium') || '',
+        utm_campaign: params.get('utm_campaign') || '',
+        utm_content: params.get('utm_content') || '',
+        utm_term: params.get('utm_term') || '',
+      };
+    }
+
+    function showMessage(form: HTMLFormElement, text: string, isError = false) {
+      const box = form.querySelector<HTMLElement>('[data-form-message]');
+      if (!box) return;
+      box.textContent = text;
+      box.classList.toggle('form-message--error', isError);
+      box.classList.add('is-visible');
+    }
+
+    function setFieldError(form: HTMLFormElement, name: string, visible: boolean) {
+      const error = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      const field = form.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`[name="${name}"]`);
+      if (error) error.hidden = !visible;
+      field?.closest('.field')?.classList.toggle('field--error', visible);
+      if (field) field.setAttribute('aria-invalid', visible ? 'true' : 'false');
+      if (name === 'consent' && visible) field?.closest('.checkbox')?.classList.add('field--error');
+      if (name === 'consent' && !visible) field?.closest('.checkbox')?.classList.remove('field--error');
+    }
+
+    function clearErrors(form: HTMLFormElement) {
+      form.querySelectorAll<HTMLElement>('[data-error-for]').forEach((error) => {
+        setFieldError(form, error.dataset.errorFor || '', false);
+      });
+    }
+
+    function validate(form: HTMLFormElement) {
+      const variant = form.dataset.variant || 'full';
+      if (variant === 'b2b') {
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return false;
+        }
+      }
+      clearErrors(form);
+      let valid = true;
+      let firstInvalid: HTMLElement | null = null;
+
+      if (variant !== 'b2b') {
+        const name = form.querySelector<HTMLInputElement>('input[name="name"]');
+        if (!name || name.value.trim().length < 2) {
+          setFieldError(form, 'name', true);
+          valid = false; firstInvalid = firstInvalid || name;
+        }
+        const locality = form.querySelector<HTMLInputElement>('input[name="locality"]');
+        if (!locality || locality.value.trim().length < 2) {
+          setFieldError(form, 'locality', true);
+          valid = false; firstInvalid = firstInvalid || locality;
+        }
+        const consent = form.querySelector<HTMLInputElement>('input[name="consent"]');
+        if (!consent?.checked) {
+          setFieldError(form, 'consent', true);
+          valid = false; firstInvalid = firstInvalid || consent;
+        }
+      }
+
+      const phone = form.querySelector<HTMLInputElement>('input[name="phone"]');
+      if (phone) {
+        const digits = phone.value.replace(/\D/g, '');
+        if (digits.length < 10 || digits.length > 15) {
+          if (variant === 'b2b') showMessage(form, 'Проверьте телефон: нужно 10–15 цифр.', true);
+          else setFieldError(form, 'phone', true);
+          valid = false; firstInvalid = firstInvalid || phone;
+        }
+      }
+      const email = form.querySelector<HTMLInputElement>('input[name="email"]');
+      if (email && email.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+        showMessage(form, 'Проверьте email.', true);
+        valid = false; firstInvalid = firstInvalid || email;
+      }
+      if (!valid) {
+        if (variant !== 'b2b') showMessage(form, 'Проверьте выделенные поля и попробуйте ещё раз.', true);
+        firstInvalid?.focus();
+      }
+      return valid;
+    }
+
+    document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+      if (form.dataset.bound === '1') return;
+      form.dataset.bound = '1';
+      form.querySelectorAll<HTMLInputElement>('input[name="name"], input[name="phone"], input[name="locality"]').forEach((input) => {
+        input.addEventListener('input', () => setFieldError(form, input.name, false));
+      });
+      form.querySelector<HTMLInputElement>('input[name="consent"]')?.addEventListener('change', () => setFieldError(form, 'consent', false));
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!validate(form)) return;
+
+        const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+        const originalLabel = submit?.textContent || '';
+        const endpoint = form.dataset.endpoint || '';
+        const source = form.dataset.source || 'form';
+        const isMultipart = form.dataset.multipart === 'true';
+        const variant = form.dataset.variant || 'full';
+        const utm = getUtm();
+        if (submit) {
+          submit.disabled = true;
+          submit.textContent = 'Отправляем…';
+        }
+
+        try {
+          if (endpoint) {
+            let body: BodyInit;
+            if (isMultipart) {
+              const data = new FormData(form);
+              data.set('source', source);
+              data.set('page', window.location.pathname);
+              Object.entries(utm).forEach(([key, value]) => data.set(key, value));
+              body = data;
+            } else {
+              const data = new FormData(form);
+              const payload: Record<string, string> = {};
+              data.forEach((value, key) => {
+                if (typeof value === 'string' && key !== 'website') payload[key] = value;
+              });
+              payload.source = source;
+              payload.page = window.location.pathname;
+              Object.assign(payload, utm);
+              body = JSON.stringify(payload);
+            }
+            const response = await fetch(endpoint, {
+              method: 'POST',
+              headers: isMultipart ? undefined : { 'Content-Type': 'application/json' },
+              body,
+            });
+            if (!response.ok) throw new Error('Сервер не принял заявку. Попробуйте ещё раз или позвоните нам.');
+          } else {
+            const data = new FormData(form);
+            const payload: Record<string, string> = {};
+            data.forEach((value, key) => {
+              if (typeof value === 'string' && key !== 'website') payload[key] = value;
+            });
+            payload.source = source;
+            payload.page = window.location.pathname;
+            Object.assign(payload, utm);
+            localStorage.setItem('geo_last_lead', JSON.stringify({ ...payload, created_at: new Date().toISOString() }));
+          }
+
+          showMessage(form, 'Спасибо. Заявка принята, свяжемся в рабочее время.');
+          window.setTimeout(() => { window.location.href = '/thanks/'; }, 350);
+        } catch (error) {
+          showMessage(form, error instanceof Error ? error.message : 'Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам.', true);
+          if (submit) {
+            submit.disabled = false;
+            submit.textContent = 'Попробовать снова';
+          }
+        } finally {
+          if (submit && !submit.textContent?.includes('Попробовать')) {
+            submit.disabled = false;
+            submit.textContent = originalLabel;
+          }
+        }
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,472 @@
+---
+// Геологический разрез: параметры геометрии
+const X0 = 44;
+const X1 = 394;
+const Y0 = 46;
+const Y10 = 446;
+const PPM = (Y10 - Y0) / 10; // пикселей на метр
+const yOf = (m: number) => +(Y0 + m * PPM).toFixed(2);
+
+type Pt = [number, number];
+
+const rnd = (seed: number) => {
+  let a = seed;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
+
+// Волнистая граница слоя (как реальная кровля пласта, а не линейка)
+const boundary = (m: number, amp: number, seed: number): Pt[] => {
+  const pts: Pt[] = [];
+  for (let x = X0; x <= X1; x += 7) {
+    const y =
+      yOf(m) +
+      amp * Math.sin(x * 0.034 + seed) +
+      amp * 0.45 * Math.sin(x * 0.091 + seed * 2.7) +
+      amp * 0.22 * Math.sin(x * 0.19 + seed * 5.1);
+    pts.push([x, +y.toFixed(2)]);
+  }
+  return pts;
+};
+
+const toPath = (pts: Pt[], move = true) =>
+  pts.map(([x, y], i) => `${i === 0 && move ? 'M' : 'L'}${x},${y}`).join(' ');
+
+const band = (top: Pt[], bottom: Pt[]) =>
+  `${toPath(top)} L${bottom[bottom.length - 1][0]},${bottom[bottom.length - 1][1]} ${toPath([...bottom].reverse(), false)} Z`;
+
+const surface: Pt[] = [[X0, Y0], [X1, Y0]];
+const bottomLine: Pt[] = [[X0, Y10], [X1, Y10]];
+const b1 = boundary(1.3, 3.6, 0.8);
+const b2 = boundary(2.9, 4.6, 2.3);
+const b3 = boundary(4.4, 3.8, 4.1);
+const b4 = boundary(5.9, 4.4, 1.6);
+
+const bands = {
+  fill: band(surface, b1),
+  loam: band(b1, b2),
+  clay: band(b2, b3),
+  sand: band(b3, b4),
+  rock: band(b4, bottomLine),
+};
+const b1Line = toPath(b1);
+const b2Line = toPath(b2);
+const b3Line = toPath(b3);
+const b4Line = toPath(b4);
+
+// Дёрн и трава
+const grassTop: Pt[] = [];
+const sodBottom: Pt[] = [];
+for (let x = X0; x <= X1; x += 7) {
+  grassTop.push([x, +(42 + 1.6 * Math.sin(x * 0.11) + 0.9 * Math.sin(x * 0.27 + 1.3)).toFixed(2)]);
+  sodBottom.push([x, +(56 + 2.2 * Math.sin(x * 0.07 + 0.6) + 1.2 * Math.sin(x * 0.19 + 2.1)).toFixed(2)]);
+}
+const sod = band(grassTop, sodBottom);
+const sodBottomLine = toPath(sodBottom);
+
+const rGrass = rnd(101);
+const bladeColors = ['#6f8f48', '#5c7a3a', '#86a45a', '#4d6832', '#7a9950'];
+const blades = Array.from({ length: 78 }, () => {
+  const x = X0 + 2 + rGrass() * (X1 - X0 - 4);
+  const h = 4 + rGrass() * 9;
+  const lean = (rGrass() - 0.5) * 7;
+  const col = bladeColors[Math.floor(rGrass() * bladeColors.length)];
+  return `<path d="M${x.toFixed(1)},44 Q${(x + lean * 0.4).toFixed(1)},${(44 - h * 0.6).toFixed(1)} ${(x + lean).toFixed(1)},${(44 - h).toFixed(1)}" stroke="${col}" stroke-width="${(0.8 + rGrass() * 0.7).toFixed(2)}" fill="none" stroke-linecap="round"/>`;
+}).join('');
+
+const rRoot = rnd(202);
+const roots = Array.from({ length: 22 }, () => {
+  const x = X0 + 8 + rRoot() * (X1 - X0 - 16);
+  const len = 12 + rRoot() * 24;
+  const bend = (rRoot() - 0.5) * 16;
+  return `<path d="M${x.toFixed(1)},55 q${(bend * 0.3).toFixed(1)},${(len * 0.5).toFixed(1)} ${bend.toFixed(1)},${len.toFixed(1)}" stroke="#3f2e20" stroke-width="${(0.6 + rRoot() * 0.6).toFixed(2)}" fill="none" opacity=".5" stroke-linecap="round"/>`;
+}).join('');
+
+// Насыпной грунт: строительный мусор, щебень, кирпичная крошка
+const rFill = rnd(303);
+const debrisPalette = ['#cdb896', '#8f7a5b', '#a8603f', '#d8c8a8', '#7a6a54', '#b98a62', '#6f6252'];
+const debris = Array.from({ length: 46 }, () => {
+  const x = 49 + rFill() * 338;
+  const y = 50 + rFill() * 39;
+  const s = 1.2 + rFill() * 2.8;
+  const col = debrisPalette[Math.floor(rFill() * debrisPalette.length)];
+  const kind = rFill();
+  const rot = (rFill() * 70 - 35).toFixed(0);
+  if (kind < 0.45) {
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(1)}" fill="${col}" opacity=".8"/>`;
+  }
+  if (kind < 0.8) {
+    return `<rect x="${(x - s).toFixed(1)}" y="${(y - s * 0.6).toFixed(1)}" width="${(s * 2).toFixed(1)}" height="${(s * 1.2).toFixed(1)}" rx=".6" fill="${col}" opacity=".78" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+  }
+  return `<path d="M${x.toFixed(1)},${(y - s).toFixed(1)} l${(s * 1.1).toFixed(1)},${(s * 1.7).toFixed(1)} l${(-s * 2.1).toFixed(1)},0 Z" fill="${col}" opacity=".72"/>`;
+}).join('');
+
+// Суглинок: неоднородные пятна и редкие включения
+const rLoam = rnd(404);
+const loamBlobs = Array.from({ length: 20 }, () => {
+  const x = 54 + rLoam() * 328;
+  const y = 108 + rLoam() * 46;
+  const rx = 5 + rLoam() * 11;
+  const ry = 1.6 + rLoam() * 3;
+  const col = rLoam() > 0.5 ? '#c09b72' : '#7c5d41';
+  return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${col}" opacity=".2"/>`;
+}).join('');
+const loamPebbles = Array.from({ length: 16 }, () => {
+  const x = 54 + rLoam() * 326;
+  const y = 108 + rLoam() * 46;
+  const r = 1 + rLoam() * 1.8;
+  const col = rLoam() > 0.5 ? '#cbb392' : '#6f563d';
+  return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(r * 1.4).toFixed(1)}" ry="${r.toFixed(1)}" fill="${col}" opacity=".6"/>`;
+}).join('');
+
+// Глина: гладкая, с зеркалами скольжения и тонкими прослойками
+const rClay = rnd(505);
+const clayStreaks = Array.from({ length: 16 }, () => {
+  const x = 50 + rClay() * 290;
+  const y = 170 + rClay() * 44;
+  const w = 18 + rClay() * 34;
+  const col = rClay() > 0.45 ? '#b8835f' : '#6e4630';
+  return `<path d="M${x.toFixed(1)},${y.toFixed(1)} q${(w * 0.5).toFixed(1)},${(rClay() * 4 - 2).toFixed(1)} ${w.toFixed(1)},${(rClay() * 3 - 1.5).toFixed(1)}" stroke="${col}" stroke-width="${(0.8 + rClay() * 1.1).toFixed(2)}" fill="none" opacity=".38" stroke-linecap="round"/>`;
+}).join('');
+const clayGlints = Array.from({ length: 14 }, () => {
+  const x = 54 + rClay() * 330;
+  const y = 170 + rClay() * 44;
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.6 + rClay() * 0.7).toFixed(2)}" fill="#e2b998" opacity=".45"/>`;
+}).join('');
+
+// Песок: мелкие зёрна и редкая галька
+const rSand = rnd(606);
+const sandGrains = Array.from({ length: 230 }, () => {
+  const x = 46 + rSand() * 346;
+  const y = 228 + rSand() * 48;
+  const r = 0.45 + rSand() * 0.95;
+  const pal = ['#f1e3c4', '#a8895a', '#fff4dc', '#96794c', '#e6d2a8'];
+  const col = pal[Math.floor(rSand() * pal.length)];
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" fill="${col}" opacity="${(0.3 + rSand() * 0.5).toFixed(2)}"/>`;
+}).join('');
+const sandPebbles = Array.from({ length: 9 }, () => {
+  const x = 54 + rSand() * 326;
+  const y = 228 + rSand() * 46;
+  const r = 1.8 + rSand() * 2.2;
+  return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(r * 1.35).toFixed(1)}" ry="${r.toFixed(1)}" fill="${rSand() > 0.5 ? '#b59a6d' : '#8f7a57'}" opacity=".75"/><ellipse cx="${(x - r * 0.35).toFixed(1)}" cy="${(y - r * 0.3).toFixed(1)}" rx="${(r * 0.5).toFixed(1)}" ry="${(r * 0.28).toFixed(1)}" fill="#f6ead2" opacity=".45"/>`;
+}).join('');
+
+// Известняк: блоки, трещины, включения
+const rRock = rnd(707);
+const rockBeds = Array.from({ length: 8 }, (_, i) => {
+  const y = 300 + i * 19 + (rRock() * 8 - 4);
+  const x = 46 + rRock() * 60;
+  const w = 240 + rRock() * 100;
+  const col = i % 2 ? '#9aa9a7' : '#3f5053';
+  return `<path d="M${x.toFixed(1)},${y.toFixed(1)} q${(w * 0.3).toFixed(1)},${(rRock() * 6 - 3).toFixed(1)} ${(w * 0.55).toFixed(1)},${(rRock() * 5 - 2).toFixed(1)} t${(w * 0.45).toFixed(1)},${(rRock() * 4 - 2).toFixed(1)}" stroke="${col}" stroke-width="${(0.7 + rRock() * 0.8).toFixed(2)}" fill="none" opacity=".4"/>`;
+}).join('');
+const rockJoints = Array.from({ length: 15 }, () => {
+  const x = 52 + rRock() * 330;
+  const y = 288 + rRock() * 130;
+  const len = 10 + rRock() * 24;
+  const dx = rRock() * 8 - 4;
+  const col = rRock() > 0.4 ? '#a6b5b3' : '#344447';
+  return `<path d="M${x.toFixed(1)},${y.toFixed(1)} l${dx.toFixed(1)},${(len * 0.5).toFixed(1)} l${(-dx * 0.6 + rRock() * 5 - 2.5).toFixed(1)},${(len * 0.5).toFixed(1)}" stroke="${col}" stroke-width="${(0.7 + rRock() * 0.9).toFixed(2)}" fill="none" opacity=".45" stroke-linecap="round"/>`;
+}).join('');
+const rockFossils = Array.from({ length: 26 }, () => {
+  const x = 50 + rRock() * 334;
+  const y = 288 + rRock() * 148;
+  const r = 0.8 + rRock() * 1.7;
+  const col = rRock() > 0.5 ? '#a8b7b4' : '#3c4c4e';
+  return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(r * 1.5).toFixed(1)}" ry="${r.toFixed(1)}" fill="${col}" opacity=".4"/>`;
+}).join('');
+
+// Линия грунтовых вод (6,4 м) и водонасыщенная зона
+const waterY = yOf(6.4);
+const waterLine: Pt[] = [];
+const waterBottom: Pt[] = [];
+for (let x = X0; x <= X1; x += 7) {
+  waterLine.push([x, +(waterY + 1.3 * Math.sin(x * 0.08 + 0.5) + 0.6 * Math.sin(x * 0.19)).toFixed(2)]);
+  waterBottom.push([x, +(Y10 + 4).toFixed(1)]);
+}
+const waterZone = band(waterLine, waterBottom);
+const waterLinePath = toPath(waterLine);
+
+const waterBubbles = Array.from({ length: 18 }, (_, i) => {
+  const r = rnd(808 + i * 7);
+  const x = 50 + r() * 336;
+  const y = waterY + 14 + r() * 118;
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.7 + r() * 1.3).toFixed(2)}" fill="#bfe2ec" opacity="${(0.12 + r() * 0.2).toFixed(2)}"/>`;
+}).join('');
+
+// Скважина 8,0 м
+const boreX = 334;
+const boreEnd = yOf(8);
+const boreSegments = Array.from({ length: 8 }, (_, i) => {
+  const y = Y0 + (i + 1) * PPM;
+  return `<line x1="${boreX - 3}" y1="${y}" x2="${boreX + 3}" y2="${y}" stroke="#5f6b69" stroke-width=".8" opacity=".8"/>`;
+}).join('');
+
+// Шкала глубин и сетка
+const ticks = Array.from({ length: 11 }, (_, m) => {
+  const y = yOf(m);
+  const major = m % 2 === 0;
+  return major
+    ? `<line x1="30" y1="${y}" x2="${X0}" y2="${y}" stroke="rgba(255,255,255,.5)" stroke-width="1"/><text x="24" y="${y + 3.2}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="rgba(255,255,255,.78)">${m}</text>`
+    : `<line x1="37" y1="${y}" x2="${X0}" y2="${y}" stroke="rgba(255,255,255,.22)" stroke-width=".8"/>`;
+}).join('');
+const gridLines = [2, 4, 6, 8]
+  .map((m) => `<line x1="${X0}" y1="${yOf(m)}" x2="${X1}" y2="${yOf(m)}" stroke="rgba(255,255,255,.12)" stroke-width=".7" stroke-dasharray="2 5"/>`)
+  .join('');
+
+// Керн
+const coreX = 492;
+const coreW = 26;
+const cores = [
+  { top: 46, bottom: 96, color: '#b29a78' },
+  { top: 100, bottom: 160, color: '#a07c58' },
+  { top: 164, bottom: 220, color: '#8a5a3e' },
+  { top: 224, bottom: 280, color: '#d4bc8b' },
+  { top: 284, bottom: 446, color: '#6c7c7d' },
+];
+const coreMarks: Record<number, string> = {
+  0: `<circle cx="500" cy="60" r="1.6" fill="#8f7a5b" opacity=".7"/><rect x="505" y="72" width="4" height="3" rx=".5" fill="#a8603f" opacity=".65"/><circle cx="511" cy="86" r="1.4" fill="#d8c8a8" opacity=".7"/>`,
+  1: `<ellipse cx="503" cy="118" rx="4" ry="1.4" fill="#c09b72" opacity=".5"/><circle cx="511" cy="142" r="1.5" fill="#7c5d41" opacity=".55"/>`,
+  2: `<path d="M495,182 q10,-2 20,0" stroke="#b8835f" stroke-width="1" fill="none" opacity=".5"/><path d="M496,202 q8,2 18,-1" stroke="#6e4630" stroke-width="1" fill="none" opacity=".5"/>`,
+  3: `<circle cx="500" cy="238" r="1" fill="#96794c" opacity=".7"/><circle cx="508" cy="248" r=".9" fill="#96794c" opacity=".7"/><circle cx="512" cy="260" r="1.2" fill="#a8895a" opacity=".7"/><circle cx="503" cy="270" r=".8" fill="#96794c" opacity=".7"/>`,
+  4: `<path d="M496,320 l10,6 l6,-4 M497,356 l8,5 l8,-3 M498,398 l9,4 l5,-2" stroke="#9aa9a7" stroke-width=".9" fill="none" opacity=".55"/>`,
+};
+const coreRects = cores
+  .map((c, i) => {
+    const h = c.bottom - c.top;
+    return `<g><rect x="${coreX}" y="${c.top}" width="${coreW}" height="${h}" rx="4" fill="${c.color}"/><rect x="${coreX}" y="${c.top}" width="${coreW}" height="${h}" rx="4" fill="url(#coreShade)"/>${coreMarks[i] ?? ''}<ellipse cx="${coreX + coreW / 2}" cy="${c.top + 3}" rx="10.5" ry="2.4" fill="#fff" opacity=".22"/></g>`;
+  })
+  .join('');
+
+const layerLabels = [
+  { name: 'насыпной', range: '0–1,3 м', y: 72 },
+  { name: 'суглинок', range: '1,3–2,9 м', y: 128 },
+  { name: 'глина', range: '2,9–4,4 м', y: 190 },
+  { name: 'песок', range: '4,4–5,9 м', y: 250 },
+  { name: 'известняк', range: '5,9–10 м', y: 352 },
+];
+const layerLabelsMarkup = layerLabels
+  .map(
+    (l) =>
+      `<line x1="${X1}" y1="${l.y - 3}" x2="${X1 + 7}" y2="${l.y - 3}" stroke="rgba(255,255,255,.55)" stroke-width="1"/><circle cx="${X1}" cy="${l.y - 3}" r="2" fill="#e9e3d6" opacity=".9"/><text x="${X1 + 12}" y="${l.y}" font-family="Manrope, Arial, sans-serif" font-size="13" font-weight="700" fill="#f4efe3">${l.name}</text><text x="${X1 + 12}" y="${l.y + 14.5}" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="rgba(244,239,227,.78)">${l.range}</text>`,
+  )
+  .join('');
+---
+
+<div class="soil-card" aria-label="Геологический разрез участка">
+  <div class="soil-card__top">
+    <span>Разрез · участок 12 соток</span>
+    <strong>3 скважины / 8,0 м</strong>
+  </div>
+  <svg viewBox="0 0 560 500" role="img" aria-label="Разрез грунта: насыпной слой, суглинок, глина, песок, известняк, грунтовые воды на 6,4 м и скважина 8 м">
+    <defs>
+      <linearGradient id="gFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#c3ab86"/><stop offset="1" stop-color="#a58c66"/>
+      </linearGradient>
+      <linearGradient id="gLoam" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#b08c64"/><stop offset="1" stop-color="#916f4c"/>
+      </linearGradient>
+      <linearGradient id="gClay" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#a06f50"/><stop offset=".55" stop-color="#8c5c40"/><stop offset="1" stop-color="#764a32"/>
+      </linearGradient>
+      <linearGradient id="gSand" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e2cc9d"/><stop offset="1" stop-color="#c6aa74"/>
+      </linearGradient>
+      <linearGradient id="gRock" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#889897"/><stop offset=".5" stop-color="#6c7c7d"/><stop offset="1" stop-color="#4c5d60"/>
+      </linearGradient>
+      <linearGradient id="gWater" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6aa7b8" stop-opacity=".42"/><stop offset="1" stop-color="#2f6274" stop-opacity=".55"/>
+      </linearGradient>
+      <linearGradient id="gSod" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6f8c46"/><stop offset="1" stop-color="#3d5228"/>
+      </linearGradient>
+      <linearGradient id="gPipe" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#7d8986"/><stop offset=".45" stop-color="#e4e7e2"/><stop offset="1" stop-color="#6b7775"/>
+      </linearGradient>
+      <linearGradient id="coreShade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".2" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".5"/>
+      </linearGradient>
+      <clipPath id="soilClip"><path d={`M${X0},${Y0} H${X1} V${Y10} H${X0} Z`}/></clipPath>
+      <clipPath id="fillClip"><path d={bands.fill}/></clipPath>
+      <clipPath id="loamClip"><path d={bands.loam}/></clipPath>
+      <clipPath id="clayClip"><path d={bands.clay}/></clipPath>
+      <clipPath id="sandClip"><path d={bands.sand}/></clipPath>
+      <clipPath id="rockClip"><path d={bands.rock}/></clipPath>
+      <clipPath id="waterClip"><path d={waterZone}/></clipPath>
+      <clipPath id="sodClip"><path d={sod}/></clipPath>
+      <filter id="grain" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="11" result="n"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 .07  0 0 0 0 .05  0 0 0 0 .03  .6 .2 .1 0 -.24"/>
+      </filter>
+      <filter id="grainLight" x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="23" result="n"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 .95  0 0 0 0 .88  0 0 0 0 .74  .55 .2 .1 0 -.3"/>
+      </filter>
+      <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="2.2"/>
+      </filter>
+    </defs>
+
+    <!-- фон -->
+    <rect width="560" height="500" fill="#0e1615"/>
+    <path d="M0,0 H560 V34 Q420,44 280,34 T0,36 Z" fill="#152422" opacity=".8"/>
+
+    <!-- слой: известняк (основа) -->
+    <g clip-path="url(#rockClip)">
+      <rect x="44" y="270" width="350" height="180" fill="url(#gRock)"/>
+      <g filter="url(#soft)" opacity=".5">
+        <ellipse cx="120" cy="330" rx="70" ry="16" fill="#9eaeac"/>
+        <ellipse cx="300" cy="400" rx="88" ry="20" fill="#3f5053"/>
+        <ellipse cx="200" cy="436" rx="120" ry="14" fill="#36474a"/>
+      </g>
+      <Fragment set:html={rockBeds} />
+      <Fragment set:html={rockJoints} />
+      <Fragment set:html={rockFossils} />
+    </g>
+
+    <!-- слой: песок -->
+    <g clip-path="url(#sandClip)">
+      <rect x="44" y="216" width="354" height="72" fill="url(#gSand)"/>
+      <path d={b4Line} fill="none" stroke="#f3e5c5" stroke-width="1" opacity=".35" transform="translate(0,-1)"/>
+      <Fragment set:html={sandGrains} />
+      <Fragment set:html={sandPebbles} />
+    </g>
+
+    <!-- слой: глина -->
+    <g clip-path="url(#clayClip)">
+      <rect x="44" y="156" width="354" height="72" fill="url(#gClay)"/>
+      <Fragment set:html={clayStreaks} />
+      <Fragment set:html={clayGlints} />
+      <path d={b3Line} fill="none" stroke="#c3906b" stroke-width="1" opacity=".3" transform="translate(0,-1)"/>
+    </g>
+
+    <!-- слой: суглинок -->
+    <g clip-path="url(#loamClip)">
+      <rect x="44" y="92" width="354" height="76" fill="url(#gLoam)"/>
+      <Fragment set:html={loamBlobs} />
+      <Fragment set:html={loamPebbles} />
+      <path d={b2Line} fill="none" stroke="#d0ab82" stroke-width="1" opacity=".28" transform="translate(0,-1)"/>
+    </g>
+
+    <!-- слой: насыпной -->
+    <g clip-path="url(#fillClip)">
+      <rect x="44" y="44" width="354" height="60" fill="url(#gFill)"/>
+      <Fragment set:html={debris} />
+      <path d={b1Line} fill="none" stroke="#6f5a3e" stroke-width="1.1" opacity=".5"/>
+      <path d={b1Line} fill="none" stroke="#e0cba6" stroke-width=".8" opacity=".28" transform="translate(0,-1.6)"/>
+    </g>
+
+    <!-- зернистость грунта -->
+    <g clip-path="url(#soilClip)">
+      <rect x="44" y="46" width="350" height="400" filter="url(#grain)" opacity=".55"/>
+      <rect x="44" y="46" width="350" height="400" filter="url(#grainLight)" opacity=".3"/>
+    </g>
+
+    <!-- вода в известняке -->
+    <g clip-path="url(#waterClip)">
+      <rect x="44" y="296" width="354" height="154" fill="url(#gWater)"/>
+      <Fragment set:html={waterBubbles} />
+    </g>
+    <path d={waterLinePath} fill="none" stroke="#9ed2df" stroke-width="1.7" opacity=".9"/>
+    <path d={waterLinePath} fill="none" stroke="#bfe6ee" stroke-width=".7" opacity=".7" transform="translate(0,2.4)"/>
+
+    <!-- дерн и трава -->
+    <path d={sod} fill="url(#gSod)"/>
+    <g clip-path="url(#sodClip)">
+      <path d={sodBottomLine} fill="none" stroke="#2c3c1d" stroke-width="1.4" opacity=".65"/>
+    </g>
+    <Fragment set:html={roots} />
+    <Fragment set:html={blades} />
+
+    <!-- домик на поверхности -->
+    <g>
+      <rect x="72" y="25" width="46" height="21" fill="#d9cfbb"/>
+      <path d="M64,27 L95,9 L126,27 Z" fill="#a85a3a"/>
+      <path d="M64,27 L95,9 L126,27" fill="none" stroke="#6f3a25" stroke-width="1.2"/>
+      <rect x="108" y="12" width="6" height="11" fill="#8c4a31"/>
+      <rect x="80" y="31" width="9" height="9" fill="#2d4b57"/>
+      <rect x="101" y="31" width="10" height="15" fill="#5d4430"/>
+      <line x1="72" y1="25" x2="118" y2="25" stroke="#b9ad97" stroke-width=".7"/>
+    </g>
+
+    <!-- буровая установка над скважиной -->
+    <g stroke="#d6a24a" fill="none" stroke-width="1.6" stroke-linecap="round">
+      <rect x="316" y="39" width="36" height="7" rx="1" fill="#d6a24a" stroke="none"/>
+      <line x1={boreX} y1="6" x2={boreX} y2="40"/>
+      <line x1={boreX - 10} y1="40" x2={boreX} y2="14" stroke-width="1.3"/>
+      <line x1={boreX + 10} y1="40" x2={boreX} y2="14" stroke-width="1.3"/>
+      <line x1={boreX - 12} y1="40" x2={boreX + 12} y2="40" stroke-width="2.2"/>
+      <circle cx={boreX} cy="7" r="3.4" fill="#0e1615"/>
+    </g>
+    <path d={`M${boreX + 6},16 L${boreX + 14},22 L${boreX + 10},30`} stroke="#d6a24a" stroke-width="1.2" fill="none" opacity=".8"/>
+
+    <!-- скважина -->
+    <rect x={boreX - 4.5} y={Y0} width="9" height={boreEnd - Y0 + 12} fill="#0b1211" opacity=".72"/>
+    <rect x={boreX - 2.2} y={Y0} width="4.4" height={boreEnd - Y0} fill="url(#gPipe)"/>
+    <Fragment set:html={boreSegments} />
+    <path d={`M${boreX - 5},${boreEnd} L${boreX},${boreEnd + 13} L${boreX + 5},${boreEnd} Z`} fill="#d6a24a"/>
+    <rect x={boreX - 100} y="23" width="90" height="19" rx="2" fill="rgba(14,22,21,.9)" stroke="rgba(214,162,74,.65)" stroke-width=".8"/>
+    <text x={boreX - 55} y="36.5" text-anchor="middle" fill="#f0bd63" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="500">скв. 2 · 8,0 м</text>
+
+    <!-- УГВ -->
+    <rect x="46" y={waterY - 23} width="88" height="19" rx="2" fill="rgba(10,24,30,.92)" stroke="rgba(158,210,223,.65)" stroke-width=".8"/>
+    <text x="90" y={waterY - 9.5} text-anchor="middle" fill="#d2f1f7" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="500">УГВ 6,4 м</text>
+    <line x1="134" y1={waterY - 13.5} x2="154" y2={waterY - 3} stroke="rgba(158,210,223,.75)" stroke-width="1"/>
+
+    <!-- шкала глубин и сетка -->
+    <g clip-path="url(#soilClip)"><Fragment set:html={gridLines} /></g>
+    <Fragment set:html={ticks} />
+    <text x="3" y="36" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="rgba(255,255,255,.68)">м</text>
+
+    <!-- подписи слоёв -->
+    <Fragment set:html={layerLabelsMarkup} />
+
+    <!-- керн -->
+    <rect x={coreX - 3} y="43" width={coreW + 6} height="407" rx="5" fill="rgba(0,0,0,.32)" stroke="rgba(255,255,255,.2)" stroke-width=".8"/>
+    <Fragment set:html={coreRects} />
+    <text x={coreX + coreW / 2} y="466" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="rgba(255,255,255,.75)">керн</text>
+    <line x1={coreX + coreW / 2} y1="450" x2={coreX + coreW / 2} y2="455" stroke="rgba(255,255,255,.45)" stroke-width="1"/>
+
+    <!-- вывод -->
+    <g>
+      <rect x="52" y="374" width="218" height="60" rx="2" fill="rgba(11,18,17,.92)" stroke="rgba(214,162,74,.65)" stroke-width="1"/>
+      <rect x="52" y="374" width="4" height="60" fill="#d6a24a"/>
+      <text x="68" y="394" font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="1.2" fill="#e6b25b">ВЫВОД</text>
+      <text x="68" y="415" font-family="Manrope, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#fffdf8">сваи / плита — по расчёту</text>
+    </g>
+  </svg>
+  <div class="soil-card__bottom">
+    <div class="soil-legend">
+      <i style="--swatch:#b29a78">насыпной</i>
+      <i style="--swatch:#a07c58">суглинок</i>
+      <i style="--swatch:#8a5a3e">глина</i>
+      <i style="--swatch:#6c7c7d">известняк</i>
+    </div>
+    <span>иллюстрация · не для строительства</span>
+  </div>
+  <button class="soil-card__zoom" type="button" data-soil-zoom aria-expanded="false">Открыть схему крупно</button>
+</div>
+
+<script>
+  (() => {
+    const card = document.querySelector('.soil-card');
+    const button = document.querySelector('[data-soil-zoom]');
+    if (!card || !button) return;
+    const setZoom = (open: boolean) => {
+      card.classList.toggle('is-zoomed', open);
+      document.body.classList.toggle('no-scroll', open);
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Закрыть схему' : 'Открыть схему крупно';
+    };
+    button.addEventListener('click', () => setZoom(!card.classList.contains('is-zoomed')));
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && card.classList.contains('is-zoomed')) setZoom(false);
+    });
+  })();
+</script>

@@ -1,0 +1,94 @@
+---
+---
+<section class="section section--dark" id="quiz">
+  <div class="container calc-grid">
+    <div class="calc-copy">
+      <h2>Не знаете, нужна ли геология?</h2>
+      <p>Ответьте на три вопроса — покажем, с чего начать. Это не замена консультации, но поможет не купить лишние работы и не пропустить важное.</p>
+      <ul class="calc-list">
+        <li>Без телефона и регистрации.</li>
+        <li>Результат — сразу на странице.</li>
+        <li>Если сомневаетесь, лучше обсудить участок с геологом.</li>
+      </ul>
+    </div>
+    <div class="calc-card">
+      <h3>Что у вас сейчас?</h3>
+      <p>Три коротких вопроса.</p>
+      <label class="field"><span>1. Что уже есть</span>
+        <select id="quiz-stage">
+          <option value="site">Только участок</option>
+          <option value="project">Есть проект дома</option>
+          <option value="built">Дом уже построен</option>
+        </select>
+      </label>
+      <label class="field"><span>2. Что беспокоит</span>
+        <select id="quiz-risk">
+          <option value="unknown">Не знаю грунт</option>
+          <option value="water">Вода на участке</option>
+          <option value="cracks">Трещины / просадка</option>
+          <option value="buy">Выбираю участок</option>
+        </select>
+      </label>
+      <label class="field"><span>3. Когда планируете</span>
+        <select id="quiz-time">
+          <option value="now">В ближайшие недели</option>
+          <option value="soon">Через 1–3 месяца</option>
+          <option value="later">Позже</option>
+        </select>
+      </label>
+      <button class="btn btn--clay btn--block" id="quiz-go" type="button">Получить рекомендацию</button>
+      <div class="calc-result" id="quiz-result">
+        <strong id="quiz-title">—</strong>
+        <span id="quiz-text"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+  const stage = document.getElementById('quiz-stage');
+  const risk = document.getElementById('quiz-risk');
+  const time = document.getElementById('quiz-time');
+  const go = document.getElementById('quiz-go');
+  const result = document.getElementById('quiz-result');
+  const title = document.getElementById('quiz-title');
+  const text = document.getElementById('quiz-text');
+
+  go?.addEventListener('click', () => {
+    const stageValue = stage?.value || 'site';
+    const riskValue = risk?.value || 'unknown';
+    const timeValue = time?.value || 'now';
+
+    let heading = 'Начните с геологии участка';
+    let copy = 'Для выбора фундамента нужны данные о слоях, воде и несущей способности. Обычно это 2–3 скважины и отчёт.';
+
+    if (riskValue === 'water') {
+      heading = 'Проверьте воду до фундамента';
+      copy = 'Высокая вода и верховодка меняют решение по фундаменту, гидроизоляции и дренажу. Нужны замеры и описание слоёв.';
+    } else if (riskValue === 'cracks') {
+      heading = 'Сначала диагностика основания';
+      copy = 'Трещины могут быть связаны с грунтом, водой или конструкцией. Геология поможет исключить основание, но может понадобиться обследование дома.';
+    } else if (riskValue === 'buy') {
+      heading = 'Проверьте участок до сделки';
+      copy = 'Экспресс-геология 1–2 точками покажет торф, насыпной грунт и воду. Это дешевле, чем купить участок с дорогим основанием.';
+    }
+
+    if (stageValue === 'project') {
+      copy += ' Проект уже есть — передадим данные проектировщику в удобном формате.';
+    } else if (stageValue === 'built') {
+      copy += ' Дом построен — сначала аккуратно фиксируем трещины и собираем историю, затем бурим.';
+    }
+
+    if (timeValue === 'now') {
+      copy += ' Ближайшие недели — нормальный срок, если участок доступен.';
+    } else if (timeValue === 'later') {
+      copy += ' До старта работ можно ограничиться экспресс-проверкой.';
+    }
+
+    if (title) title.textContent = heading;
+    if (text) text.textContent = copy;
+    result?.classList.add('is-visible');
+  });
+  })();
+</script>

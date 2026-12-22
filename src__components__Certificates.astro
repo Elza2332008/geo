@@ -1,0 +1,87 @@
+---
+const certs = [
+  {
+    num: 'ГЭ-01/2026',
+    kicker: 'Свидетельство',
+    title: 'Саморегулируемая организация',
+    desc: 'Инженерные изыскания · допуск к полевым работам',
+    valid: 'срок действия — до 31.12.2027',
+  },
+  {
+    num: 'ГЭ-02/2026',
+    kicker: 'Аттестация',
+    title: 'Грунтовая лаборатория',
+    desc: 'Техническая компетентность · испытания грунтов',
+    valid: 'срок действия — до 30.06.2027',
+  },
+  {
+    num: 'ГЭ-03/2026',
+    kicker: 'Поверка',
+    title: 'Буровое и испытательное оборудование',
+    desc: 'Установки, штампы, приборы контроля',
+    valid: 'поверка — 2026–2027',
+  },
+  {
+    num: 'ГЭ-04/2026',
+    kicker: 'Полис',
+    title: 'Страхование ответственности',
+    desc: 'Гражданская ответственность при изысканиях',
+    valid: 'страховая сумма — 5 000 000 ₽',
+  },
+];
+---
+<section class="section section--white" id="certificates">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Документы и допуски</h2>
+      </div>
+      <p class="section-head__note">Допуски, лаборатория и оборудование, которые заказчик проверяет до старта работ. Ниже — демо-макеты: перед публикацией замените их на сканы действующих документов.</p>
+    </div>
+
+    <div class="cert-grid">
+      {certs.map((cert) => (
+        <article class="cert-card">
+          <div class="cert-paper" aria-hidden="true">
+            <div class="cert-paper__frame">
+              <div class="cert-paper__top"><span>Российская Федерация</span><span>№ {cert.num}</span></div>
+              <div class="cert-paper__emblem">
+                <svg viewBox="0 0 40 40" width="30" height="30" fill="none">
+                  <rect x="6" y="8" width="28" height="4.6" fill="#d6a24a"/>
+                  <rect x="6" y="14.2" width="28" height="4.6" fill="#c9744a"/>
+                  <rect x="6" y="20.4" width="28" height="4.6" fill="#9aa89a"/>
+                  <rect x="6" y="26.6" width="28" height="4.6" fill="#6b868b"/>
+                  <circle cx="28" cy="10.3" r="3.4" fill="#f5efe1" stroke="#17201f" stroke-width="1.3"/>
+                  <circle cx="28" cy="10.3" r="1.1" fill="#b45f3c"/>
+                </svg>
+              </div>
+              <div class="cert-paper__kicker">{cert.kicker}</div>
+              <div class="cert-paper__title">{cert.title}</div>
+              <div class="cert-paper__desc">{cert.desc}</div>
+              <div class="cert-paper__bottom">
+                <svg class="cert-sign" viewBox="0 0 70 24" fill="none">
+                  <path d="M4,16 C11,4 15,22 21,12 S29,6 33,14 S41,20 47,10 S58,6 65,14" stroke="#2c3a36" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M8,20 C22,17 40,19 62,18" stroke="#2c3a36" stroke-width=".8" opacity=".5"/>
+                </svg>
+                <div class="cert-stamp"><span>ДЕМО</span><small>образец</small></div>
+              </div>
+            </div>
+          </div>
+          <div class="cert-card__meta">
+            <div>
+              <div class="cert-card__label">{cert.kicker} · {cert.num}</div>
+              <h3>{cert.title}</h3>
+            </div>
+            <span class="cert-card__badge">демо-документ</span>
+          </div>
+          <p class="cert-card__note">{cert.desc}.<span>{cert.valid}</span></p>
+        </article>
+      ))}
+    </div>
+
+    <div class="cert-foot">
+      <p>Проверяем допуск СРО до выезда, прикладываем копии документов к договору и показываем свидетельства о поверке приборов по запросу.</p>
+      <a class="text-link" href="/kontakty/">Запросить копии документов</a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,214 @@
+<section class="section calc-band" id="calc">
+  <div class="container calc-grid">
+    <div class="calc-copy">
+      <h2>Сколько может стоить геология</h2>
+      <p>Калькулятор показывает ориентир по полевым работам и отчёту. Точная смета зависит от доступа, сезона, состава лаборатории и задачи проектировщика.</p>
+      <ul class="calc-list">
+        <li>2–3 скважины для частного дома.</li>
+        <li>Глубина 6–10 м — типовой диапазон.</li>
+        <li>Лаборатория и отчёт входят в ориентир.</li>
+        <li>Сложный доступ и срочность считаются отдельно.</li>
+      </ul>
+    </div>
+    <div class="calc-card">
+      <h3>Расчёт стоимости</h3>
+      <p>Без телефона и регистрации. Это не оферта.</p>
+      <div class="calc-fields">
+        <label class="field calc-field--full">
+          <span>Площадь дома, м²</span>
+          <input type="number" id="calc-area" value="150" min="30" max="600" step="1" inputmode="numeric" aria-describedby="calc-area-error">
+          <small class="field-error" id="calc-area-error" role="alert" hidden>Укажите площадь от 30 до 600 м².</small>
+        </label>
+        <label class="field"><span>Материал стен</span>
+          <select id="calc-material">
+            <option value="0">Каркас / газобетон</option>
+            <option value="4000">Кирпич / блок</option>
+          </select>
+        </label>
+        <label class="field"><span>Этажность</span>
+          <select id="calc-floors">
+            <option value="0">Один этаж</option>
+            <option value="4500">Два этажа</option>
+          </select>
+        </label>
+        <label class="field"><span>Подвал</span>
+          <select id="calc-basement">
+            <option value="0">Без подвала</option>
+            <option value="9000">С подвалом</option>
+          </select>
+        </label>
+        <label class="field"><span>Глубина, м</span>
+          <select id="calc-depth">
+            <option value="unknown">Пока не знаю</option>
+            <option value="6">6 м</option>
+            <option value="8" selected>8 м</option>
+            <option value="10">10 м</option>
+            <option value="12">12 м</option>
+          </select>
+        </label>
+        <label class="field"><span>Скважины</span>
+          <select id="calc-points">
+            <option value="unknown">Пока не знаю</option>
+            <option value="2">2 точки</option>
+            <option value="3" selected>3 точки</option>
+            <option value="4">4 точки</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn btn--clay btn--block" id="calc-go" type="button" style="margin-top:6px">Рассчитать</button>
+      <div class="calc-result" id="calc-result" aria-live="polite">
+        <span class="calc-result__label">Ориентир по полевым работам и отчёту</span>
+        <strong id="calc-price">—</strong>
+        <p class="calc-result__params" id="calc-params"></p>
+        <small id="calc-note">Точная смета — после уточнения адреса и доступа к участку.</small>
+        <button class="btn btn--clay btn--block" id="calc-request" type="button" style="margin-top:14px">Уточнить стоимость</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const STORAGE_KEY = 'geo_calc_state_v2';
+    const area = document.getElementById('calc-area') as HTMLInputElement | null;
+    const material = document.getElementById('calc-material') as HTMLSelectElement | null;
+    const floors = document.getElementById('calc-floors') as HTMLSelectElement | null;
+    const basement = document.getElementById('calc-basement') as HTMLSelectElement | null;
+    const depth = document.getElementById('calc-depth') as HTMLSelectElement | null;
+    const points = document.getElementById('calc-points') as HTMLSelectElement | null;
+    const areaError = document.getElementById('calc-area-error');
+    const result = document.getElementById('calc-result');
+    const price = document.getElementById('calc-price');
+    const params = document.getElementById('calc-params');
+    const note = document.getElementById('calc-note');
+    const go = document.getElementById('calc-go');
+    const request = document.getElementById('calc-request');
+    if (!area || !material || !floors || !basement || !depth || !points) return;
+
+    const money = (value: number) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(Math.round(value)) + ' ₽';
+    const selectedText = (select: HTMLSelectElement) => select.selectedOptions[0]?.textContent?.trim() || '';
+
+    type CalcState = { area: string; material: string; floors: string; basement: string; depth: string; points: string };
+    const fields = { area, material, floors, basement, depth, points };
+
+    const readState = (): CalcState => ({
+      area: area.value,
+      material: material.value,
+      floors: floors.value,
+      basement: basement.value,
+      depth: depth.value,
+      points: points.value,
+    });
+
+    const saveState = () => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(readState())); } catch {}
+    };
+
+    const restoreState = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw) as Partial<CalcState>;
+        (Object.keys(fields) as (keyof CalcState)[]).forEach((key) => {
+          if (saved[key] === undefined) return;
+          if (key === 'area') {
+            area.value = String(saved[key]);
+            return;
+          }
+          const field = fields[key] as HTMLSelectElement;
+          if (Array.from(field.options).some((option) => option.value === String(saved[key]))) {
+            field.value = String(saved[key]);
+          }
+        });
+      } catch {}
+    };
+
+    const parseArea = () => {
+      const raw = area.value.trim().replace(',', '.');
+      if (!raw) return null;
+      const value = Number(raw);
+      return Number.isFinite(value) && value >= 30 && value <= 600 ? value : null;
+    };
+
+    const setAreaError = (visible: boolean) => {
+      if (areaError) areaError.hidden = !visible;
+      area.setAttribute('aria-invalid', visible ? 'true' : 'false');
+      area.closest('.field')?.classList.toggle('field--error', visible);
+    };
+
+    const calculate = (): { area: number; summary: string; priceText: string } | null => {
+      const areaValue = parseArea();
+      if (areaValue === null) {
+        setAreaError(true);
+        result?.classList.remove('is-visible');
+        if (price) price.textContent = '—';
+        saveState();
+        return null;
+      }
+      setAreaError(false);
+      const depthUnknown = depth.value === 'unknown';
+      const pointsUnknown = points.value === 'unknown';
+      const depthValue = depthUnknown ? 8 : Number(depth.value) || 8;
+      const pointsValue = pointsUnknown ? 3 : Number(points.value) || 3;
+      const materialValue = Number(material.value) || 0;
+      const floorsValue = Number(floors.value) || 0;
+      const basementValue = Number(basement.value) || 0;
+      const areaFactor = areaValue > 250 ? 6000 : areaValue > 160 ? 3000 : 0;
+      const base = 22000 + (pointsValue - 2) * 4500 + Math.max(0, depthValue - 6) * 2600 + materialValue + floorsValue + basementValue + areaFactor;
+      const low = Math.round(base * 0.9 / 1000) * 1000;
+      const high = Math.round(base * 1.18 / 1000) * 1000;
+      const priceText = `${money(low)} — ${money(high)}`;
+      const paramsText = `${areaValue} м² · ${selectedText(material)}, ${selectedText(floors)}, ${selectedText(basement)} · глубина ${depthUnknown ? 'уточним' : selectedText(depth)} · ${pointsUnknown ? 'скважины уточним' : selectedText(points)}`;
+      const summary = `Расчёт: ${paramsText}. Ориентир: ${priceText}.`;
+      if (price) price.textContent = priceText;
+      if (params) params.textContent = paramsText;
+      if (note) {
+        const unknownNote = depthUnknown || pointsUnknown
+          ? ' Для неизвестных параметров принят типовой ориентир: 8 м и 3 скважины — уточним после разговора.'
+          : '';
+        note.textContent = 'Лаборатория и отчёт входят в ориентир; сложный доступ и срочность уточняются.' + unknownNote;
+      }
+      result?.classList.add('is-visible');
+      saveState();
+      return { area: areaValue, summary, priceText };
+    };
+
+    const update = () => calculate();
+    area.addEventListener('input', update);
+    [material, floors, basement, depth, points].forEach((field) => field.addEventListener('change', update));
+    go?.addEventListener('click', () => calculate());
+
+    request?.addEventListener('click', () => {
+      const calc = calculate();
+      if (!calc) { area.focus(); return; }
+      const state = readState();
+      const forms = Array.from(document.querySelectorAll<HTMLFormElement>('[data-lead-form]'));
+      const form = forms.find((item) => item.offsetParent !== null) || forms[0];
+      if (!form) { window.location.href = '/kontakty/'; return; }
+      const values: Record<string, string> = {
+        area: `${calc.area} м²`,
+        material: selectedText(material),
+        floors: selectedText(floors),
+        basement: selectedText(basement),
+        depth: state.depth === 'unknown' ? 'уточним' : selectedText(depth),
+        points: state.points === 'unknown' ? 'уточним' : selectedText(points),
+        price: calc.priceText,
+        summary: calc.summary,
+      };
+      Object.entries(values).forEach(([key, value]) => {
+        const input = form.querySelector<HTMLInputElement>(`[data-calc-field="${key}"]`);
+        if (input) input.value = value;
+      });
+      const textarea = form.querySelector<HTMLTextAreaElement>('textarea[name="comment"]');
+      if (textarea) {
+        const userPart = textarea.value.split('\n\nРасчёт:')[0].trim();
+        textarea.value = (userPart ? userPart + '\n\n' : '') + calc.summary;
+      }
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.setTimeout(() => form.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true }), 450);
+    });
+
+    restoreState();
+    calculate();
+  })();
+</script>

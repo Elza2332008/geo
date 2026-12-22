@@ -1,0 +1,41 @@
+---
+import Logo from './Logo.astro';
+import { site } from '../data/site';
+---
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <Logo class="logo--light" />
+      <p>{site.tagline}. Исследуем грунт, воду и основание до проектирования и стройки в Екатеринбурге и Свердловской области.</p>
+      <p class="small">{site.demoNotice}</p>
+    </div>
+    <div class="footer__col">
+      <p class="footer__col-title">Геология</p>
+      <a href="/geologiya-uchastka/">Геология участка</a>
+      <a href="/dlya-chastnogo-doma/">Для частного дома</a>
+      <a href="/pered-pokupkoy-uchastka/">Перед покупкой</a>
+      <a href="/grunt-pod-fundament/">Грунт под фундамент</a>
+      <a href="/gruntovye-vody/">Грунтовые воды</a>
+    </div>
+    <div class="footer__col">
+      <p class="footer__col-title">Проект</p>
+      <a href="/keysy/">Кейсы</a>
+      <a href="/blog/">Блог</a>
+      <a href="/o-proekte/">О проекте</a>
+      <a href="/kontakty/">Контакты</a>
+      <a href="/dlya-proektirovshchikov/">Для проектировщиков</a>
+    </div>
+    <div class="footer__col">
+      <p class="footer__col-title">Контакты</p>
+      <a href={`tel:${site.phoneHref}`}>{site.phone}</a>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href={site.telegram} target="_blank" rel="noopener">Telegram</a>
+      <a href={site.max} target="_blank" rel="noopener">MAX</a>
+      <a href="/privacy/">Политика ПД</a>
+    </div>
+  </div>
+  <div class="container footer__bottom">
+    <span>© 2026 {site.name}. Демонстрационный проект. Контакты, кейсы и цифры — заглушки, заменить реальными данными перед публикацией.</span>
+    <span>Не является публичной офертой. Геологические выводы зависят от фактических условий участка.</span>
+  </div>
+</footer>

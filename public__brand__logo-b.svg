@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="120" viewBox="0 0 420 120">
+  <rect width="420" height="120" fill="#17201f"/>
+  <g fill="none" stroke="#d6a24a" stroke-width="1.4">
+    <path d="M26 82c16-22 22-44 36-44s20 22 36 44"/>
+    <path d="M26 92c16-22 22-44 36-44s20 22 36 44"/>
+    <path d="M26 102c16-22 22-44 36-44s20 22 36 44"/>
+  </g>
+  <circle cx="62" cy="52" r="4" fill="#b45f3c"/>
+  <text x="110" y="62" fill="#fffdf8" font-family="Manrope, Arial, sans-serif" font-size="26" font-weight="800">ГеоОпора</text>
+  <text x="110" y="82" fill="rgba(255,255,255,.5)" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="2">ГЕОЛОГИЯ УЧАСТКА · ЕКАТЕРИНБУРГ</text>
+</svg>

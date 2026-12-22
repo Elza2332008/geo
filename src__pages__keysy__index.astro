@@ -1,0 +1,47 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { cases } from '../../data/cases';
+import { imageUrl } from '../../data/site';
+---
+<Layout
+  title="Кейсы и примеры геологии участка | ГеоОпора"
+  description="Примеры задач по геологии: дом на суглинках, участок с уклоном, торф и вода. Демонстрационные разборы структуры и решений."
+  schema={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Кейсы и примеры',
+    description: 'Демонстрационные примеры геологических задач и решений.',
+  }}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Кейсы' }]} />
+      <div class="eyebrow">Примеры</div>
+      <h1>Задачи, которые встречаются на участках</h1>
+      <p class="page-hero__lead">Ниже — демонстрационные примеры структуры кейса. Перед публикацией их нужно заменить реальными объектами, фотографиями и согласованными результатами.</p>
+      <div class="demo-badge" style="margin-top:16px">демо-примеры · не реальные клиенты</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="sr-only">Примеры выполненных работ</h2>
+      <div class="case-grid">
+        {cases.map((item) => (
+          <a class="case-card" href={`/keysy/${item.slug}/`}>
+            <div class="case-card__image"><img src={imageUrl(item.image)} alt={item.title} loading="lazy"></div>
+            <div class="case-card__meta"><span class="case-card__badge">демо-пример</span><span>{item.location}</span></div>
+            <h3>{item.title}</h3>
+            <p>{item.task}</p>
+            <span class="text-link">Смотреть разбор</span>
+          </a>
+        ))}
+      </div>
+      <div class="section-cta">
+        <a class="btn btn--primary" href="/kontakty/">Обсудить свой участок</a>
+        <a class="btn btn--outline" href="/cena-i-sroki/#calc">Рассчитать стоимость</a>
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,440 @@
+---
+import Layout from '../layouts/Layout.astro';
+import SoilSection from '../components/SoilSection.astro';
+import Quiz from '../components/Quiz.astro';
+import Calculator from '../components/Calculator.astro';
+import LeadForm from '../components/LeadForm.astro';
+import Certificates from '../components/Certificates.astro';
+import { site, imageUrl, videoUrl } from '../data/site';
+import { services } from '../data/services';
+import type { Service } from '../data/services';
+import { articles } from '../data/articles';
+import { cases } from '../data/cases';
+
+const priceRows = [
+  { task: 'Купил участок', slug: 'geologiya-uchastka', link: 'Состав работ' },
+  { task: 'Проектируется дом', slug: 'dlya-chastnogo-doma', link: 'Что входит в отчёт' },
+  { task: 'Нужен фундамент', slug: 'grunt-pod-fundament', link: 'Условия и стоимость' },
+  { task: 'Боюсь воды или торфа', slug: 'gruntovye-vody', link: 'Как проверяем' },
+  { task: 'Сложный участок', slug: 'problemy-gruntov', link: 'Когда нужна геология' },
+]
+  .map((row) => ({ ...row, service: services.find((service) => service.slug === row.slug) }))
+  .filter((row): row is { task: string; slug: string; link: string; service: Service } => Boolean(row.service));
+
+const faqs = [
+  { q: 'Нужна ли геология для каркасного дома?', a: 'Да, если вы хотите обоснованно выбрать сваи, ленту или плиту. Вес дома меньше, но слабый грунт и вода не исчезают.' },
+  { q: 'Сколько скважин нужно для частного дома?', a: 'Обычно 2–3 точки. Количество зависит от площади, конфигурации дома, рельефа и неоднородности участка.' },
+  { q: 'Можно ли сделать геологию до покупки участка?', a: 'Да. Экспресс-проверка 1–2 точками помогает увидеть торф, насыпной грунт и воду до сделки.' },
+  { q: 'Сколько ждать отчёт?', a: 'Полевые работы — 1 день, лаборатория и обработка — обычно 3–7 рабочих дней. Срок зависит от состава исследований.' },
+  { q: 'Вы гарантируете, что дом не будет трескаться?', a: 'Нет. Геология даёт исходные данные и снижает риски, но не заменяет проект, конструктивный расчёт и качество строительства.' },
+];
+
+const process = [
+  { num: '01', title: 'Заявка', text: 'Уточняем адрес, дом, задачу и сроки. Если есть проект — берём его в работу.' },
+  { num: '02', title: 'Программа', text: 'Согласуем количество точек, глубину и лабораторные исследования.' },
+  { num: '03', title: 'Поле', text: 'Бурим, описываем слои, отбираем пробы и фиксируем воду.' },
+  { num: '04', title: 'Лаборатория', text: 'Получаем характеристики грунта и оцениваем основание.' },
+  { num: '05', title: 'Отчёт', text: 'Передаём разрезы, таблицы и рекомендации. Объясняем выводы.' },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    name: site.name,
+    url: site.url,
+    telephone: site.phone,
+    email: site.email,
+    description: 'Геология участка в Екатеринбурге и Свердловской области: бурение, лабораторные исследования, отчёт для фундамента.',
+    areaServed: [{ '@type': 'City', name: site.city }, { '@type': 'AdministrativeArea', name: site.region }],
+    address: { '@type': 'PostalAddress', addressLocality: site.city, streetAddress: site.address, addressCountry: 'RU' },
+    priceRange: 'от 22 000 ₽',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({ '@type': 'Question', name: faq.q, acceptedAnswer: { '@type': 'Answer', text: faq.a } })),
+  },
+];
+---
+<Layout
+  title="Геология участка в Екатеринбурге — бурение, пробы, отчёт | ГеоОпора"
+  description="Геология участка для частного дома: бурение 2–3 скважин, лабораторные исследования, отчёт с рекомендациями по фундаменту. Екатеринбург и Свердловская область."
+  schema={schema}
+>
+  <Fragment slot="head">
+    <link rel="preload" as="image" href={imageUrl('hero-poster.jpg')} fetchpriority="high" />
+  </Fragment>
+  <section class="hero">
+    <div class="hero__media" style={`background-image: url('${imageUrl('hero-poster.jpg')}')`} aria-hidden="true">
+      <video class="hero__video" autoplay muted loop playsinline preload="metadata" poster={imageUrl('hero-poster.jpg')} tabindex="-1">
+        <source src={videoUrl('excavation.mp4')} type="video/mp4" />
+      </video>
+    </div>
+    <div class="hero__photo-shade" aria-hidden="true"></div>
+    <div class="container hero__grid">
+      <div class="hero__content">
+        <h1>Геология участка <span>в Екатеринбурге и Свердловской области</span></h1>
+        <p class="hero__lead">Исследуем грунт и грунтовые воды. Подготовим отчёт для проектирования фундамента.</p>
+        <div class="hero__offer">
+          <div class="hero__price"><span>от</span><strong>22 000 ₽</strong></div>
+          <a class="btn btn--clay btn--hero" href="#calc">Рассчитать стоимость</a>
+        </div>
+        <p class="hero__spec">2–3 скважины · глубина 6–10 м · отчёт за 3–7 рабочих дней</p>
+      </div>
+      <div class="hero__visual">
+        <SoilSection />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Когда нужна геология</h2>
+        </div>
+        <p class="section-head__note">Не обязательно ждать проекта. Иногда достаточно участка и понимания, что вы хотите на нём построить.</p>
+      </div>
+      <div class="situation-grid">
+        {site.situations.map((item) => (
+          <a class="situation-card" href={item.href}>
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+            <span class="text-link">Подобрать состав работ</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Три вопроса, на которые отвечает разрез</h2>
+        </div>
+        <p class="section-head__note">Что входит в отчёт: исходные данные для фундамента, воды и проекта — без лишних разделов.</p>
+      </div>
+      <div class="show-grid">
+        <a class="show-card" href="/grunt-pod-fundament/">
+          <div class="show-card__visual" aria-hidden="true">
+            <span class="layer l1"></span><span class="layer l2"></span><span class="layer l3"></span><span class="layer l4"></span><span class="pin"></span>
+          </div>
+          <div class="show-card__tag">Грунт</div>
+          <h3>Что под домом</h3>
+          <p>Слои, мощность, плотность, пучинистость и несущая способность. От этого зависит тип фундамента.</p>
+          <span class="text-link">Грунт под фундамент</span>
+        </a>
+        <a class="show-card" href="/gruntovye-vody/">
+          <div class="show-card__visual" aria-hidden="true">
+            <span class="layer l1"></span><span class="layer l2"></span><span class="layer l3"></span><span class="water"></span><span class="pin"></span>
+          </div>
+          <div class="show-card__tag">Вода</div>
+          <h3>Где вода</h3>
+          <p>Уровень, сезонные колебания, верховодка и агрессивность. Влияет на подвал, дренаж и гидроизоляцию.</p>
+          <span class="text-link">Грунтовые воды</span>
+        </a>
+        <a class="show-card" href="/problemy-gruntov/">
+          <div class="show-card__visual" aria-hidden="true">
+            <span class="layer l1"></span><span class="layer l2"></span><span class="layer l3"></span><span class="layer l4"></span><span class="water"></span>
+          </div>
+          <div class="show-card__tag">Риски</div>
+          <h3>Что может пойти не так</h3>
+          <p>Торф, насыпной грунт, просадка, пучение. Лучше увидеть риск до фундамента, чем после трещин.</p>
+          <span class="text-link">Проблемные грунты</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Что остаётся после выезда</h2>
+        </div>
+        <p class="section-head__note">Разрез, керн, пробы и измерения. Фотографии — иллюстрации процесса, а не отчёт по конкретному объекту.</p>
+      </div>
+      <div class="photo-grid">
+        <figure class="photo-tile">
+          <img src={imageUrl('soil-profile.jpg')} alt="Разрез грунта: слои суглинка и песка" loading="lazy">
+          <figcaption>Разрез грунта и описание слоёв</figcaption>
+        </figure>
+        <figure class="photo-tile">
+          <img src={imageUrl('core-box.webp')} alt="Ящики с керном и пробами грунта" loading="lazy">
+          <figcaption>Керн и отбор проб</figcaption>
+        </figure>
+        <figure class="photo-tile">
+          <img src={imageUrl('soil-sampling.jpg')} alt="Отбор пробы грунта пробоотборником" loading="lazy">
+          <figcaption>Полевые измерения и пробы</figcaption>
+        </figure>
+        <figure class="photo-tile">
+          <img src={imageUrl('drilling.jpg')} alt="Буровая установка на участке" loading="lazy">
+          <figcaption>Бурение скважин на участке</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Услуги по задаче</h2>
+        </div>
+        <div class="section-head__links">
+          <a class="text-link" href="/uslugi/">Все услуги</a>
+          <a class="text-link" href="/cena-i-sroki/">Цены и сроки</a>
+        </div>
+      </div>
+      <div class="price-table-wrap">
+        <table class="price-table">
+          <thead>
+            <tr>
+              <th>Задача</th>
+              <th>Услуга</th>
+              <th>Стоимость</th>
+              <th>Срок</th>
+              <th>Глубина</th>
+              <th><span class="sr-only">Подробнее</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {priceRows.map((row) => (
+              <tr>
+                <td data-label="Задача">{row.task}</td>
+                <td data-label="Услуга"><strong>{row.service.navTitle}</strong></td>
+                <td data-label="Стоимость" class="price-table__price">{row.service.priceFrom}</td>
+                <td data-label="Срок">{row.service.duration}</td>
+                <td data-label="Глубина">{row.service.depth}</td>
+                <td class="price-table__link"><a class="text-link" href={`/${row.slug}/`}>{row.link}</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="section-cta">
+        <a class="btn btn--outline" href="/cena-i-sroki/">Цены и сроки</a>
+        <a class="btn btn--outline" href="/dlya-proektirovshchikov/">Для проектировщиков</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Этапы работ</h2>
+        </div>
+        <p class="section-head__note">Фиксируем состав работ и стоимость до выезда. Если задача меняется — объясняем, почему.</p>
+      </div>
+      <div class="process-grid">
+        {process.map((step) => (
+          <div class="process-step">
+            <div class="process-step__num">{step.num}</div>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="team">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Кто работает на участке</h2>
+        </div>
+        <p class="section-head__note">Полевая группа, лаборатория и автор отчёта. Фото — демо-иллюстрации процесса, документы и квалификацию подтверждаем копиями по запросу.</p>
+      </div>
+      <div class="team-grid">
+        <article class="team-card">
+          <div class="team-card__photo">
+            <img src={imageUrl('drilling.jpg')} alt="Буровая установка на участке" loading="lazy">
+            <span>фото процесса · демо</span>
+          </div>
+          <h3>Полевая группа</h3>
+          <p>Бурение, описание слоёв, отбор проб и замер воды. Ответственный за выезд — инженер-геолог.</p>
+        </article>
+        <article class="team-card">
+          <div class="team-card__photo">
+            <img src={imageUrl('core-box.webp')} alt="Ящики с керном и пробами грунта" loading="lazy">
+            <span>фото процесса · демо</span>
+          </div>
+          <h3>Лаборатория</h3>
+          <p>Испытания грунта и воды. Ответственный за лабораторную часть и расчётные характеристики.</p>
+        </article>
+        <article class="team-card">
+          <div class="team-card__photo">
+            <img src={imageUrl('soil-profile.jpg')} alt="Разрез грунта" loading="lazy">
+            <span>фото процесса · демо</span>
+          </div>
+          <h3>Автор отчёта</h3>
+          <p>Собирает разрезы, таблицы и рекомендации, отвечает на вопросы проектировщика. Состав команды и документы — место для реальных данных перед публикацией.</p>
+        </article>
+      </div>
+
+      <div class="report-sample" data-report-viewer>
+        <div class="report-sample__head">
+          <div>
+            <h3>Образец результата</h3>
+            <p>Три страницы обезличенного отчёта: где искать описание грунтов, уровень воды и рекомендации. Нажмите на страницу, чтобы увеличить.</p>
+          </div>
+          <div class="report-sample__controls">
+            <button type="button" class="icon-btn" data-report-prev aria-label="Предыдущая страница">←</button>
+            <span data-report-counter>1 / 3</span>
+            <button type="button" class="icon-btn" data-report-next aria-label="Следующая страница">→</button>
+          </div>
+        </div>
+        <div class="report-pages">
+          <article class="report-page" data-report-page>
+            <div class="report-page__label">страница 1 · демо-образец</div>
+            <h4>Описание грунтов</h4>
+            <p>Разрез по скважине №2: насыпной слой 0–1,3 м, суглинок 1,3–2,9 м, глина 2,9–4,4 м, песок 4,4–5,9 м, известняк 5,9–10 м.</p>
+            <div class="report-bars" aria-hidden="true">
+              <span style="--w:16%;--c:#c3ab86"></span>
+              <span style="--w:22%;--c:#b89a77"></span>
+              <span style="--w:20%;--c:#a7845f"></span>
+              <span style="--w:18%;--c:#d4bc8b"></span>
+              <span style="--w:24%;--c:#6c7c7d"></span>
+            </div>
+          </article>
+          <article class="report-page" data-report-page hidden>
+            <div class="report-page__label">страница 2 · демо-образец</div>
+            <h4>Уровень воды</h4>
+            <p>УГВ 6,4 м. Показаны сезонный подъём, верховодка и агрессивность среды — это исходные данные для гидроизоляции, дренажа и решения по подвалу.</p>
+            <div class="report-water" aria-hidden="true"><span>6,4 м</span></div>
+          </article>
+          <article class="report-page" data-report-page hidden>
+            <div class="report-page__label">страница 3 · демо-образец</div>
+            <h4>Рекомендации</h4>
+            <p>Сваи / плита — по расчёту. Указаны зоны неоднородности, ограничения и рекомендации для проектировщика; отчёт можно передать в раздел КР.</p>
+            <div class="report-tags"><span>фундамент</span><span>вода</span><span>риски</span></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Certificates />
+
+  <Quiz />
+  <Calculator />
+
+  <section class="section section--white">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Примеры выполненных работ</h2>
+        </div>
+        <a class="text-link" href="/keysy/">Все примеры</a>
+      </div>
+      <div class="case-grid">
+        {cases.slice(0, 3).map((item) => (
+          <a class="case-card" href={`/keysy/${item.slug}/`}>
+            <div class="case-card__image"><img src={imageUrl(item.image)} alt={item.title} loading="lazy"></div>
+            <div class="case-card__meta"><span class="case-card__badge">демо-пример</span><span>{item.location}</span></div>
+            <h3>{item.title}</h3>
+            <p>{item.task}</p>
+            <div class="case-card__facts">
+              <span>Срок: {item.duration}</span>
+              <span>Стоимость: {item.cost}</span>
+            </div>
+            <span class="text-link">Смотреть разбор</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section article-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Статьи о геологии</h2>
+        </div>
+        <a class="text-link" href="/blog/">Все статьи</a>
+      </div>
+      <div class="article-grid">
+        {articles.slice(0, 3).map((article) => (
+          <article class="article-card">
+            <div class="article-card__image"><img src={imageUrl(article.image)} alt={article.title} loading="lazy"></div>
+            <div class="article-card__meta"><span>{article.category}</span><span>{article.read}</span></div>
+            <h3><a href={`/blog/${article.slug}/`}>{article.title}</a></h3>
+            <p>{article.lead}</p>
+            <a class="text-link" href={`/blog/${article.slug}/`}>Читать статью</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Частые вопросы</h2>
+        </div>
+      </div>
+      <div class="faq-list">
+        {faqs.map((faq) => (
+          <details class="faq-item">
+            <summary>{faq.q}</summary>
+            <div class="faq-item__answer">{faq.a}</div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact-band" id="lead">
+    <div class="container contact-grid">
+      <div class="contact-copy">
+        <h2>Получить консультацию по участку</h2>
+        <p>Ответим в рабочее время, зададим 2–3 вопроса и предложим состав работ. Без навязывания и обещаний «100% результата».</p>
+        <div class="contact-list">
+          <div class="contact-row"><span>Телефон</span><a href={`tel:${site.phoneHref}`}>{site.phone}</a></div>
+          <div class="contact-row"><span>Email</span><a href={`mailto:${site.email}`}>{site.email}</a></div>
+          <div class="contact-row"><span>География</span><strong>{site.geo}</strong></div>
+          <div class="contact-row"><span>Режим</span><strong>{site.hours}</strong></div>
+        </div>
+      </div>
+      <div class="contact-form">
+        <LeadForm variant="full" title="Получить консультацию" note="Можно без проекта: хватит населённого пункта и понимания, что планируете." source="home" />
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  (() => {
+    const viewer = document.querySelector<HTMLElement>('[data-report-viewer]');
+    if (!viewer) return;
+    const pages = Array.from(viewer.querySelectorAll<HTMLElement>('[data-report-page]'));
+    const counter = viewer.querySelector<HTMLElement>('[data-report-counter]');
+    let current = 0;
+    const show = (index: number) => {
+      current = (index + pages.length) % pages.length;
+      pages.forEach((page, i) => {
+        page.hidden = i !== current;
+        page.classList.remove('is-zoomed');
+      });
+      if (counter) counter.textContent = `${current + 1} / ${pages.length}`;
+    };
+    viewer.querySelector('[data-report-prev]')?.addEventListener('click', () => show(current - 1));
+    viewer.querySelector('[data-report-next]')?.addEventListener('click', () => show(current + 1));
+    pages.forEach((page) => {
+      page.addEventListener('click', () => page.classList.toggle('is-zoomed'));
+    });
+    document.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+      if (event.key === 'Escape') pages.forEach((page) => page.classList.remove('is-zoomed'));
+      if (event.key === 'ArrowLeft') show(current - 1);
+      if (event.key === 'ArrowRight') show(current + 1);
+    });
+    show(0);
+  })();
+</script>

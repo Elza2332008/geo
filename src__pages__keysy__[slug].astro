@@ -1,0 +1,96 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { cases } from '../../data/cases';
+import { site, imageUrl } from '../../data/site';
+
+export function getStaticPaths() {
+  return cases.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+
+const { item } = Astro.props;
+const related = cases.filter((entry) => entry.slug !== item.slug);
+const dateLabel = new Date(item.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: item.title,
+  description: item.description,
+  datePublished: item.date,
+  author: { '@type': 'Organization', name: site.name },
+  publisher: { '@type': 'Organization', name: site.name },
+  mainEntityOfPage: `${site.url}/keysy/${item.slug}/`,
+};
+---
+<Layout title={item.seoTitle} description={item.description} schema={schema}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Кейсы', href: '/keysy/' }, { label: 'Пример' }]} />
+      <div class="demo-badge">демо-пример · заменить реальным объектом</div>
+      <h1>{item.title}</h1>
+      <p class="page-hero__lead">{item.task}</p>
+      <div class="article-meta"><span>{dateLabel}</span><span>·</span><span>{item.location}</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container page-layout">
+      <div class="page-main">
+        <div class="case-cover"><img src={imageUrl(item.image)} alt={item.title} loading="eager"></div>
+        <div class="case-facts">
+          <div class="case-fact"><span>Объект</span><strong>{item.object}</strong></div>
+          <div class="case-fact"><span>Локация</span><strong>{item.location}</strong></div>
+          <div class="case-fact"><span>Задача</span><strong>{item.task}</strong></div>
+          <div class="case-fact"><span>Что сделали</span><strong>{item.solution}</strong></div>
+          <div class="case-fact"><span>Срок (демо)</span><strong>{item.duration}</strong></div>
+          <div class="case-fact"><span>Стоимость (демо)</span><strong>{item.cost}</strong></div>
+        </div>
+
+        {item.sections.map((section) => (
+          <>
+            <h2>{section.title}</h2>
+            <p>{section.text}</p>
+          </>
+        ))}
+
+        <h2>Результат</h2>
+        <p>{item.result}</p>
+
+        <div class="side-card side-card--dark" style="display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-top:24px">
+          <div>
+            <h3 style="color:#fff;margin-bottom:4px">Похожая ситуация?</h3>
+            <p style="margin:0">Скажем, какие данные нужны и с чего начать.</p>
+          </div>
+          <a class="btn btn--clay" href="/kontakty/">Получить консультацию</a>
+        </div>
+
+        {related.length > 0 && (
+          <>
+            <h2>Другие примеры</h2>
+            <div class="case-grid">
+              {related.map((entry) => (
+                <a class="case-card" href={`/keysy/${entry.slug}/`}>
+                  <div class="case-card__meta"><span class="case-card__badge">демо</span><span>{entry.location}</span></div>
+                  <h3>{entry.title}</h3>
+                  <span class="text-link">Смотреть разбор</span>
+                </a>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      <aside class="page-side">
+        <div class="side-card">
+          <LeadForm variant="compact" title="Получить консультацию" note="" source={`case-${item.slug}`} button="Получить консультацию" />
+        </div>
+        <div class="side-card">
+          <div class="side-card__label">Не для строительства</div>
+          <p>Кейсы показывают логику работы, а не готовое проектное решение. Для стройки нужны фактические данные и проект.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,69 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { site } from '../data/site';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: site.name,
+  url: `${site.url}/kontakty/`,
+  telephone: site.phone,
+  email: site.email,
+  address: { '@type': 'PostalAddress', addressLocality: site.city, streetAddress: site.address, addressCountry: 'RU' },
+  areaServed: [{ '@type': 'City', name: site.city }, { '@type': 'AdministrativeArea', name: site.region }],
+  openingHours: 'Mo-Fr 09:00-19:00',
+};
+---
+<Layout
+  title="Контакты — геология участка в Екатеринбурге | ГеоОпора"
+  description="Связаться с ГеоОпорой: телефон, email, Telegram. Заявка на геологию участка в Екатеринбурге и Свердловской области."
+  schema={schema}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Контакты' }]} />
+      <div class="eyebrow">Контакты</div>
+      <h1>Получить консультацию по участку</h1>
+      <p class="page-hero__lead">Можно без проекта: хватит адреса, площади и понимания, что планируете. Если задача сложная — предложим программу и объясним, зачем каждый блок.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container page-layout">
+      <div class="page-main">
+        <div class="contact-list" style="border-top:1px solid var(--line)">
+          <div class="contact-row"><span>Телефон</span><a href={`tel:${site.phoneHref}`}>{site.phone}</a></div>
+          <div class="contact-row"><span>Email</span><a href={`mailto:${site.email}`}>{site.email}</a></div>
+          <div class="contact-row"><span>Telegram</span><a href={site.telegram} target="_blank" rel="noopener">Написать в Telegram</a></div>
+          <div class="contact-row"><span>MAX</span><a href={site.max} target="_blank" rel="noopener">Написать в MAX</a></div>
+          <div class="contact-row"><span>География</span><strong>{site.geo}</strong></div>
+          <div class="contact-row"><span>Режим</span><strong>{site.hours}</strong></div>
+          <div class="contact-row"><span>Офис</span><strong>{site.address}</strong></div>
+        </div>
+
+        <h2>Куда выезжаем</h2>
+        <p>Екатеринбург и Свердловская область. Отдельные объекты в соседних регионах — по согласованию, если это соответствует фактической работе и доступу.</p>
+        <div class="grid-2">
+          <div class="case-fact"><span>Екатеринбург</span><strong>Все районы, пригород, СНТ и коттеджные посёлки</strong></div>
+          <div class="case-fact"><span>Область</span><strong>Направления на Реж, Первоуральск, Сысерть, Арамиль, Белоярский</strong></div>
+        </div>
+
+        <h2>Для проектировщиков</h2>
+        <p>Если нужна программа работ, отчёт по СП или субподряд на геологию — используйте B2B-форму. Можно приложить ТЗ или проект.</p>
+        <div class="section-cta">
+          <a class="btn btn--outline" href="/dlya-proektirovshchikov/">Перейти в B2B-раздел</a>
+        </div>
+
+        <div class="demo-badge" style="margin-top:24px">демо-контакты · заменить перед публикацией</div>
+      </div>
+
+      <aside class="page-side">
+        <div class="side-card">
+          <LeadForm variant="compact" title="Получить консультацию" note="" source="contacts" />
+        </div>
+      </aside>
+    </div>
+  </section>
+</Layout>
